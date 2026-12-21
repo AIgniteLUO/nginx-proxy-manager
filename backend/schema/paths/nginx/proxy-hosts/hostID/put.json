@@ -1,7 +1,9 @@
 {
 	"operationId": "updateProxyHost",
 	"summary": "Update a Proxy Host",
-	"tags": ["proxy-hosts"],
+	"tags": [
+		"proxy-hosts"
+	],
 	"security": [
 		{
 			"bearerAuth": [
@@ -57,7 +59,7 @@
 							"$ref": "../../../../components/proxy-host-object.json#/properties/hsts_subdomains"
 						},
 						"trust_forwarded_proto": {
-    						"$ref": "../../../../components/proxy-host-object.json#/properties/trust_forwarded_proto"
+							"$ref": "../../../../components/proxy-host-object.json#/properties/trust_forwarded_proto"
 						},
 						"http2_support": {
 							"$ref": "../../../../components/proxy-host-object.json#/properties/http2_support"
@@ -85,6 +87,12 @@
 						},
 						"locations": {
 							"$ref": "../../../../components/proxy-host-object.json#/properties/locations"
+						},
+						"monitor_port": {
+							"$ref": "../../../../components/proxy-host-object.json#/properties/monitor_port"
+						},
+						"monitor_ports": {
+							"$ref": "../../../../components/proxy-host-object.json#/properties/monitor_ports"
 						}
 					}
 				}
@@ -140,7 +148,9 @@
 									]
 								},
 								"certificate": null,
-								"access_list": null
+								"access_list": null,
+								"monitor_port": 80,
+								"monitor_ports": 443
 							}
 						}
 					},

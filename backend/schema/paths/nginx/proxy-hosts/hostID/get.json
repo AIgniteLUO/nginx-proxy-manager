@@ -1,7 +1,9 @@
 {
 	"operationId": "getProxyHost",
 	"summary": "Get a Proxy Host",
-	"tags": ["proxy-hosts"],
+	"tags": [
+		"proxy-hosts"
+	],
 	"security": [
 		{
 			"bearerAuth": [
@@ -69,7 +71,9 @@
 									"roles": [
 										"admin"
 									]
-								}
+								},
+								"monitor_port": 80,
+								"monitor_ports": 443
 							}
 						}
 					},

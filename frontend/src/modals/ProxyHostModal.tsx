@@ -48,6 +48,8 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 			id: id === "new" ? undefined : id,
 			...values,
 		};
+		payload.monitorPort = Number.parseInt(payload.monitorPort, 10) || 80;
+		payload.monitorPorts = Number.parseInt(payload.monitorPorts, 10) || 443;
 		payload.locations = (values.locations || []).filter((location: any) => location.path?.trim() !== "");
 
 		if (!isAdmin) {
@@ -96,6 +98,8 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 							forwardScheme: data?.forwardScheme || "http",
 							forwardHost: data?.forwardHost || "",
 							forwardPort: data?.forwardPort || undefined,
+							monitorPort: data?.monitorPort || 80,
+							monitorPorts: data?.monitorPorts || 443,
 							accessListId: data?.accessListId || 0,
 							cachingEnabled: data?.cachingEnabled || false,
 							blockExploits: data?.blockExploits || false,
@@ -274,6 +278,68 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 																			form.touched.forwardPort
 																				? form.errors.forwardPort
 																				: null}
+																		</div>
+																	) : null}
+																</div>
+															)}
+														</Field>
+													</div>
+												</div>
+												<div className="row">
+													<div className="col-sm-6 col-md-6">
+														<Field name="monitorPort" validate={validateNumber(1, 65535)}>
+															{({ field, form }: any) => (
+																<div className="mb-3">
+																	<label
+																		className="form-label text-nowrap"
+																		htmlFor="monitorPort"
+																	>
+																		<T id="host.monitor-port" />
+																	</label>
+																	<input
+																		id="monitorPort"
+																		type="number"
+																		min={1}
+																		max={65535}
+																		className={`form-control ${form.errors.monitorPort && form.touched.monitorPort ? "is-invalid" : ""}`}
+																		required
+																		placeholder="80"
+																		{...field}
+																	/>
+																	{form.errors.monitorPort &&
+																	form.touched.monitorPort ? (
+																		<div className="invalid-feedback">
+																			{form.errors.monitorPort}
+																		</div>
+																	) : null}
+																</div>
+															)}
+														</Field>
+													</div>
+													<div className="col-sm-6 col-md-6">
+														<Field name="monitorPorts" validate={validateNumber(1, 65535)}>
+															{({ field, form }: any) => (
+																<div className="mb-3">
+																	<label
+																		className="form-label text-nowrap"
+																		htmlFor="monitorPorts"
+																	>
+																		<T id="host.monitor-ports" />
+																	</label>
+																	<input
+																		id="monitorPorts"
+																		type="number"
+																		min={1}
+																		max={65535}
+																		className={`form-control ${form.errors.monitorPorts && form.touched.monitorPorts ? "is-invalid" : ""}`}
+																		required
+																		placeholder="443"
+																		{...field}
+																	/>
+																	{form.errors.monitorPorts &&
+																	form.touched.monitorPorts ? (
+																		<div className="invalid-feedback">
+																			{form.errors.monitorPorts}
 																		</div>
 																	) : null}
 																</div>

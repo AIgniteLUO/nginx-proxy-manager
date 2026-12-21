@@ -371,6 +371,12 @@
 	"host.forward-scheme": {
 		"defaultMessage": "协议"
 	},
+	"host.monitor-port": {
+		"defaultMessage": "HTTP监听端口"
+	},
+	"host.monitor-ports": {
+		"defaultMessage": "HTTPS监听端口"
+	},
 	"hosts": {
 		"defaultMessage": "主机列表"
 	},

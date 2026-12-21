@@ -112,6 +112,16 @@ export const assertHostRenderable = (hostType, host) => {
 
 	if (hostType === "proxy_host") {
 		check(isTokenSafe(host.forward_host), "forward host", host.forward_host);
+		// Custom listen ports are rendered into "listen" directives as-is
+		for (const field of ["monitor_port", "monitor_ports"]) {
+			if (typeof host[field] !== "undefined" && host[field] !== null) {
+				check(
+					Number.isInteger(host[field]) && host[field] >= 1 && host[field] <= 65535,
+					field.replace(/_/g, " "),
+					host[field],
+				);
+			}
+		}
 		assertAccessListRenderable(label, host.access_list);
 		for (const loc of host.locations || []) {
 			// The path is several tokens (modifier, then a quoted or unquoted URI): its rule is the

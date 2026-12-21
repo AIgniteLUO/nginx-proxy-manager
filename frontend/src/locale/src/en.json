@@ -461,6 +461,12 @@
 	"host.forward-scheme": {
 		"defaultMessage": "Scheme"
 	},
+	"host.monitor-port": {
+		"defaultMessage": "HTTP Listen Port"
+	},
+	"host.monitor-ports": {
+		"defaultMessage": "HTTPS Listen Port"
+	},
 	"hosts": {
 		"defaultMessage": "Hosts"
 	},

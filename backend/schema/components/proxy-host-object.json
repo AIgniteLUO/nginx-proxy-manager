@@ -23,7 +23,9 @@
 		"locations",
 		"hsts_enabled",
 		"hsts_subdomains",
-		"trust_forwarded_proto"
+		"trust_forwarded_proto",
+		"monitor_port",
+		"monitor_ports"
 	],
 	"properties": {
 		"id": {
@@ -90,7 +92,10 @@
 		},
 		"forward_scheme": {
 			"type": "string",
-			"enum": ["http", "https"],
+			"enum": [
+				"http",
+				"https"
+			],
 			"example": "http"
 		},
 		"enabled": {
@@ -101,11 +106,19 @@
 			"minItems": 0,
 			"items": {
 				"type": "object",
-				"required": ["forward_scheme", "forward_host", "forward_port", "path"],
+				"required": [
+					"forward_scheme",
+					"forward_host",
+					"forward_port",
+					"path"
+				],
 				"additionalProperties": false,
 				"properties": {
 					"id": {
-						"type": ["integer", "null"]
+						"type": [
+							"integer",
+							"null"
+						]
 					},
 					"path": {
 						"type": "string",
@@ -149,7 +162,7 @@
 		"hsts_subdomains": {
 			"$ref": "../common.json#/properties/hsts_subdomains"
 		},
-		"trust_forwarded_proto":{
+		"trust_forwarded_proto": {
 			"type": "boolean",
 			"description": "Trust the forwarded headers",
 			"example": false
@@ -180,6 +193,20 @@
 				}
 			],
 			"example": null
+		},
+		"monitor_port": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 65535,
+			"description": "HTTP listen port for this host",
+			"example": 80
+		},
+		"monitor_ports": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 65535,
+			"description": "HTTPS listen port for this host",
+			"example": 443
 		}
 	}
 }

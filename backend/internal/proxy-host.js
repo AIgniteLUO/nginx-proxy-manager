@@ -65,6 +65,14 @@ const internalProxyHost = {
 					thisData.advanced_config = "";
 				}
 
+				// Custom listen ports default to the standard HTTP/HTTPS ports
+				if (!thisData.monitor_port) {
+					thisData.monitor_port = 80;
+				}
+				if (!thisData.monitor_ports) {
+					thisData.monitor_ports = 443;
+				}
+
 				internalHost.assertAdvancedConfigAllowed(access, thisData);
 
 				return proxyHostModel.query().insertAndFetch(thisData).then(utils.omitRow(omissions()));
@@ -201,6 +209,15 @@ const internalProxyHost = {
 				);
 
 				thisData = internalHost.cleanSslHstsData(thisData, row);
+
+				// Only normalise explicitly-sent empty values; an omitted
+				// field must not reset an existing custom listen port.
+				if ("monitor_port" in thisData && !thisData.monitor_port) {
+					thisData.monitor_port = 80;
+				}
+				if ("monitor_ports" in thisData && !thisData.monitor_ports) {
+					thisData.monitor_ports = 443;
+				}
 
 				return proxyHostModel
 					.query()
