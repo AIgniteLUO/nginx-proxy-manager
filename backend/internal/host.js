@@ -1,6 +1,7 @@
 import _ from "lodash";
 import errs from "../lib/error.js";
 import { castJsonIfNeed } from "../lib/helpers.js";
+import { hostnameRecordsTaken } from "../lib/host-listen-ports.js";
 import deadHostModel from "../models/dead_host.js";
 import proxyHostModel from "../models/proxy_host.js";
 import redirectionHostModel from "../models/redirection_host.js";
@@ -203,9 +204,12 @@ const internalHost = {
 	 * @param   {String}   hostname
 	 * @param   {String}   [ignore_type]   'proxy', 'redirection', 'dead'
 	 * @param   {Integer}  [ignore_id]     Must be supplied if type was also supplied
+	 * @param   {Array}    [listen_ports]  Candidate listen ports; the same hostname on
+	 *                                     other ports (custom monitor_port) is not taken.
+	 *                                     Omit for the legacy any-port check.
 	 * @returns {Promise}
 	 */
-	isHostnameTaken: (hostname, ignore_type, ignore_id) => {
+	isHostnameTaken: (hostname, ignore_type, ignore_id, listen_ports) => {
 		const promises = [
 			proxyHostModel
 				.query()
@@ -231,6 +235,8 @@ const internalHost = {
 						hostname,
 						promises_results[0],
 						ignore_type === "proxy" && ignore_id ? ignore_id : 0,
+						listen_ports,
+						"proxy",
 					)
 				) {
 					is_taken = true;
@@ -244,6 +250,8 @@ const internalHost = {
 						hostname,
 						promises_results[1],
 						ignore_type === "redirection" && ignore_id ? ignore_id : 0,
+						listen_ports,
+						"redirection",
 					)
 				) {
 					is_taken = true;
@@ -257,6 +265,8 @@ const internalHost = {
 						hostname,
 						promises_results[2],
 						ignore_type === "dead" && ignore_id ? ignore_id : 0,
+						listen_ports,
+						"dead",
 					)
 				) {
 					is_taken = true;
@@ -276,27 +286,12 @@ const internalHost = {
 	 * @param   {String}  hostname
 	 * @param   {Array}   existingRows
 	 * @param   {Integer} [ignoreId]
+	 * @param   {Array}   [listenPorts] candidate listen ports
+	 * @param   {String}  [rowType]     type of the existing rows
 	 * @returns {Boolean}
 	 */
-	_checkHostnameRecordsTaken: (hostname, existingRows, ignoreId) => {
-		let isTaken = false;
-
-		if (existingRows?.length) {
-			existingRows.map((existingRow) => {
-				existingRow.domain_names.map((existingHostname) => {
-					// Does this domain match?
-					if (existingHostname.toLowerCase() === hostname.toLowerCase()) {
-						if (!ignoreId || ignoreId !== existingRow.id) {
-							isTaken = true;
-						}
-					}
-					return true;
-				});
-				return true;
-			});
-		}
-
-		return isTaken;
+	_checkHostnameRecordsTaken: (hostname, existingRows, ignoreId, listenPorts, rowType) => {
+		return hostnameRecordsTaken(hostname, existingRows, ignoreId, listenPorts, rowType);
 	},
 
 	/**

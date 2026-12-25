@@ -1,6 +1,7 @@
 import _ from "lodash";
 import errs from "../lib/error.js";
 import { castJsonIfNeed } from "../lib/helpers.js";
+import { listenPortsForHost } from "../lib/host-listen-ports.js";
 import utils from "../lib/utils.js";
 import proxyHostModel, { scopeToOwnerOrAllowed } from "../models/proxy_host.js";
 import internalAuditLog from "./audit-log.js";
@@ -29,11 +30,19 @@ const internalProxyHost = {
 		return access
 			.can("proxy_hosts:create", thisData)
 			.then(() => {
-				// Get a list of the domain names and check each of them against existing records
+				// Get a list of the domain names and check each of them against existing records.
+				// The same hostname on different listen ports is allowed (custom monitor_port),
+				// so the check is scoped to the ports this host will listen on.
+				const listen_ports = listenPortsForHost({
+					...thisData,
+					certificate_id: createCertificate ? "new" : thisData.certificate_id,
+				});
 				const domain_name_check_promises = [];
 
 				thisData.domain_names.map((domain_name) => {
-					domain_name_check_promises.push(internalHost.isHostnameTaken(domain_name));
+					domain_name_check_promises.push(
+						internalHost.isHostnameTaken(domain_name, undefined, undefined, listen_ports),
+					);
 					return true;
 				});
 
@@ -148,15 +157,32 @@ const internalProxyHost = {
 		return access
 			.can("proxy_hosts:update", thisData.id)
 			.then((/*access_data*/) => {
-				// Get a list of the domain names and check each of them against existing records
-				const domain_name_check_promises = [];
+				// Re-check hostname ownership when the domains, listen ports or
+				// certificate change. The same hostname on different listen ports
+				// is allowed, so merge the update over the existing row and scope
+				// the check to the ports the host will listen on afterwards.
+				const relevant = ["domain_names", "monitor_port", "monitor_ports", "certificate_id"].some(
+					(key) => key in thisData,
+				);
+				if (!relevant && !createCertificate) {
+					return null;
+				}
 
-				if (typeof thisData.domain_names !== "undefined") {
-					thisData.domain_names.map((domain_name) => {
-						return domain_name_check_promises.push(
-							internalHost.isHostnameTaken(domain_name, "proxy", thisData.id),
-						);
-					});
+				return internalProxyHost.get(access, { id: thisData.id }).then((row) => {
+					const candidate = {
+						domain_names: thisData.domain_names ?? row.domain_names,
+						monitor_port: "monitor_port" in thisData ? thisData.monitor_port : row.monitor_port,
+						monitor_ports: "monitor_ports" in thisData ? thisData.monitor_ports : row.monitor_ports,
+						certificate_id: createCertificate
+							? "new"
+							: "certificate_id" in thisData
+								? thisData.certificate_id
+								: row.certificate_id,
+					};
+					const listen_ports = listenPortsForHost(candidate);
+					const domain_name_check_promises = candidate.domain_names.map((domain_name) =>
+						internalHost.isHostnameTaken(domain_name, "proxy", thisData.id, listen_ports),
+					);
 
 					return Promise.all(domain_name_check_promises).then((check_results) => {
 						check_results.map((result) => {
@@ -166,7 +192,7 @@ const internalProxyHost = {
 							return true;
 						});
 					});
-				}
+				});
 			})
 			.then(() => {
 				return internalProxyHost.get(access, { id: thisData.id });
